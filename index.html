@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lumina — Learn Without Limits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0c0f1a;--surface:#141829;--surface2:#1c2038;--surface3:#252a45;
+  --accent:#f0a830;--accent2:#e8853a;--accent-glow:rgba(240,168,48,.15);
+  --green:#4ade80;--red:#f87171;--blue:#60a5fa;--purple:#a78bfa;--pink:#f472b6;
+  --text:#f0ece4;--text-muted:#8b8a97;--text-dim:#5a596b;
+  --radius:14px;--radius-sm:10px;--radius-xs:7px;
+  --nav-h:72px;--header-h:60px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{font-size:15px;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100dvh;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at 30% 10%,rgba(240,168,48,.06) 0%,transparent 50%),
+             radial-gradient(ellipse at 80% 80%,rgba(96,165,250,.04) 0%,transparent 50%);
+  pointer-events:none;z-index:0;
+}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ── APP SHELL ── */
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none;flex:1;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);animation:fadeSlide .35s ease}
+.screen.active{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── HEADER ── */
+.header{
+  position:sticky;top:0;z-index:100;height:var(--header-h);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;background:rgba(12,15,26,.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.04);
+}
+.header-logo{font-family:'Instrument Serif',serif;font-size:1.55rem;letter-spacing:-.02em;color:var(--accent)}
+.header-logo span{color:var(--text)}
+.header-actions{display:flex;gap:10px;align-items:center}
+.header-btn{
+  width:38px;height:38px;border-radius:50%;border:none;
+  background:var(--surface2);color:var(--text-muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;font-size:1.1rem;
+}
+.header-btn:hover,.header-btn:active{background:var(--surface3);color:var(--text)}
+.header-btn .badge{
+  position:absolute;top:-2px;right:-2px;width:8px;height:8px;
+  background:var(--red);border-radius:50%;border:2px solid var(--bg);
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:var(--nav-h);
+  background:rgba(12,15,26,.92);backdrop-filter:blur(24px);
+  border-top:1px solid rgba(255,255,255,.05);
+  display:flex;align-items:center;justify-content:space-around;
+  padding-bottom:var(--safe-bottom);z-index:200;
+}
+.nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  background:none;border:none;color:var(--text-dim);cursor:pointer;
+  padding:8px 16px;border-radius:var(--radius-xs);transition:all .2s;
+  font-family:'Sora',sans-serif;font-size:.6rem;font-weight:500;
+  letter-spacing:.04em;text-transform:uppercase;position:relative;
+}
+.nav-item svg{width:22px;height:22px;stroke-width:1.8;transition:all .2s}
+.nav-item.active{color:var(--accent)}
+.nav-item.active svg{stroke:var(--accent);filter:drop-shadow(0 0 6px rgba(240,168,48,.4))}
+.nav-item::after{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:0;height:2px;background:var(--accent);border-radius:2px;transition:width .2s;
+}
+.nav-item.active::after{width:24px}
+
+/* ── HOME SCREEN ── */
+.greeting{padding:20px 20px 0}
+.greeting h1{font-family:'Instrument Serif',serif;font-size:1.85rem;line-height:1.15;margin-bottom:4px}
+.greeting h1 em{color:var(--accent);font-style:italic}
+.greeting p{color:var(--text-muted);font-size:.82rem;font-weight:300}
+
+.streak-bar{
+  margin:18px 20px 0;padding:16px 18px;
+  background:linear-gradient(135deg,var(--surface2),var(--surface3));
+  border-radius:var(--radius);display:flex;align-items:center;justify-content:space-between;
+  border:1px solid rgba(240,168,48,.1);
+}
+.streak-info{display:flex;align-items:center;gap:12px}
+.streak-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+}
+.streak-text h3{font-size:.85rem;font-weight:600}
+.streak-text p{font-size:.7rem;color:var(--text-muted);margin-top:2px}
+.streak-days{text-align:right}
+.streak-days .num{font-family:'Instrument Serif',serif;font-size:2rem;color:var(--accent);line-height:1}
+.streak-days .label{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+
+.section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:24px 20px 12px;
+}
+.section-head h2{font-size:1rem;font-weight:600}
+.section-head button{
+  background:none;border:none;color:var(--accent);font-family:'Sora',sans-serif;
+  font-size:.75rem;font-weight:500;cursor:pointer;
+}
+
+.progress-ring-container{
+  display:flex;gap:14px;padding:0 20px;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.progress-ring-container::-webkit-scrollbar{display:none}
+.progress-card{
+  min-width:140px;padding:16px;background:var(--surface);border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,.04);flex-shrink:0;cursor:pointer;
+  transition:all .2s;
+}
+.progress-card:active{transform:scale(.97)}
+.progress-card .ring-wrap{display:flex;justify-content:center;margin-bottom:12px}
+.progress-ring{width:64px;height:64px;position:relative}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.progress-ring .bg{stroke:var(--surface3)}
+.progress-ring .fg{transition:stroke-dashoffset .8s ease}
+.progress-ring .pct{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:600;
+}
+.progress-card h4{font-size:.78rem;font-weight:500;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress-card p{font-size:.65rem;color:var(--text-muted)}
+
+.course-scroll{
+  display:flex;gap:14px;padding:0 20px;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+}
+.course-scroll::-webkit-scrollbar{display:none}
+.course-card{
+  min-width:260px;max-width:260px;border-radius:var(--radius);overflow:hidden;
+  background:var(--surface);border:1px solid rgba(255,255,255,.04);
+  cursor:pointer;transition:all .25s;flex-shrink:0;
+}
+.course-card:active{transform:scale(.97)}
+.course-thumb{
+  height:130px;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.course-thumb .thumb-bg{
+  position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;
+}
+.course-thumb .play-overlay{
+  position:relative;z-index:2;width:42px;height:42px;border-radius:50%;
+  background:rgba(0,0,0,.5);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid rgba(255,255,255,.2);opacity:0;transition:opacity .2s;
+}
+.course-card:hover .play-overlay{opacity:1}
+.course-body{padding:14px 16px 16px}
+.course-tag{
+  display:inline-block;padding:3px 8px;border-radius:4px;
+  font-size:.6rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;
+  margin-bottom:8px;
+}
+.course-body h3{font-size:.88rem;font-weight:600;margin-bottom:6px;line-height:1.3}
+.course-meta{display:flex;align-items:center;gap:12px;font-size:.68rem;color:var(--text-muted)}
+.course-meta span{display:flex;align-items:center;gap:4px}
+
+/* ── EXPLORE SCREEN ── */
+.search-bar{
+  margin:16px 20px 0;position:relative;
+}
+.search-bar input{
+  width:100%;height:48px;border-radius:var(--radius);border:1px solid rgba(255,255,255,.06);
+  background:var(--surface);color:var(--text);padding:0 16px 0 44px;
+  font-family:'Sora',sans-serif;font-size:.85rem;outline:none;transition:border-color .2s;
+}
+.search-bar input:focus{border-color:var(--accent)}
+.search-bar input::placeholder{color:var(--text-dim)}
+.search-bar .search-icon{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--text-dim);pointer-events:none;
+}
+
+.filter-chips{
+  display:flex;gap:8px;padding:14px 20px 6px;overflow-x:auto;
+  scrollbar-width:none;
+}
+.filter-chips::-webkit-scrollbar{display:none}
+.chip{
+  padding:7px 16px;border-radius:20px;border:1px solid rgba(255,255,255,.08);
+  background:transparent;color:var(--text-muted);font-family:'Sora',sans-serif;
+  font-size:.72rem;font-weight:500;cursor:pointer;white-space:nowrap;
+  transition:all .2s;
+}
+.chip.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.chip:hover:not(.active){border-color:rgba(255,255,255,.15);color:var(--text)}
+
+.course-grid{padding:14px 20px;display:flex;flex-direction:column;gap:14px}
+.grid-card{
+  display:flex;gap:14px;padding:14px;background:var(--surface);
+  border-radius:var(--radius);border:1px solid rgba(255,255,255,.04);
+  cursor:pointer;transition:all .2s;
+}
+.grid-card:active{transform:scale(.98)}
+.grid-thumb{
+  width:80px;height:80px;border-radius:var(--radius-sm);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+  position:relative;overflow:hidden;
+}
+.grid-info{flex:1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.grid-info .tag{
+  font-size:.58rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;
+  margin-bottom:5px;
+}
+.grid-info h3{font-size:.82rem;font-weight:600;margin-bottom:5px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid-info .meta{font-size:.65rem;color:var(--text-muted);display:flex;gap:10px}
+.grid-info .rating{color:var(--accent);display:flex;align-items:center;gap:3px}
+
+/* ── LEARN SCREEN (LESSON VIEWER) ── */
+.lesson-view{display:none}
+.lesson-view.active{display:flex;flex-direction:column}
+.lesson-view.hidden{display:none}
+
+.lesson-hero{
+  position:relative;height:220px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.lesson-hero .hero-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:5rem}
+.lesson-hero .hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,var(--bg) 0%,transparent 60%);
+}
+.lesson-hero .back-btn{
+  position:absolute;top:14px;left:14px;z-index:10;width:36px;height:36px;
+  border-radius:50%;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.15);color:white;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:1rem;
+}
+.lesson-hero .lesson-title{
+  position:absolute;bottom:16px;left:20px;right:20px;z-index:5;
+}
+.lesson-hero .lesson-title h2{font-family:'Instrument Serif',serif;font-size:1.4rem;line-height:1.2}
+.lesson-hero .lesson-title p{font-size:.7rem;color:var(--text-muted);margin-top:4px}
+
+.lesson-content{padding:20px}
+.lesson-tabs{
+  display:flex;gap:0;margin-bottom:20px;background:var(--surface);
+  border-radius:var(--radius-sm);padding:4px;
+}
+.lesson-tab{
+  flex:1;padding:10px;border:none;background:transparent;color:var(--text-muted);
+  font-family:'Sora',sans-serif;font-size:.75rem;font-weight:500;
+  cursor:pointer;border-radius:var(--radius-xs);transition:all .2s;
+}
+.lesson-tab.active{background:var(--surface3);color:var(--text)}
+
+.lesson-tab-content{display:none}
+.lesson-tab-content.active{display:block;animation:fadeSlide .3s ease}
+
+.lesson-text{font-size:.85rem;line-height:1.7;color:var(--text-muted)}
+.lesson-text h3{color:var(--text);font-size:1rem;margin:18px 0 8px;font-weight:600}
+.lesson-text p{margin-bottom:12px}
+.lesson-text .code-block{
+  background:var(--surface);border:1px solid rgba(255,255,255,.06);
+  border-radius:var(--radius-sm);padding:14px 16px;margin:14px 0;
+  font-family:'DM Mono',monospace;font-size:.78rem;color:var(--accent);
+  overflow-x:auto;line-height:1.6;
+}
+.lesson-text .highlight{
+  background:var(--accent-glow);border-left:3px solid var(--accent);
+  padding:12px 16px;border-radius:0 var(--radius-xs) var(--radius-xs) 0;
+  margin:14px 0;font-size:.8rem;
+}
+
+.lesson-nav-btns{display:flex;gap:10px;margin-top:24px}
+.lesson-nav-btn{
+  flex:1;padding:14px;border-radius:var(--radius-sm);border:none;
+  font-family:'Sora',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;
+  transition:all .2s;
+}
+.lesson-nav-btn.prev{background:var(--surface2);color:var(--text-muted)}
+.lesson-nav-btn.next{background:var(--accent);color:var(--bg)}
+.lesson-nav-btn:active{transform:scale(.97)}
+.lesson-nav-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── QUIZ ── */
+.quiz-container{display:none}
+.quiz-container.active{display:block;animation:fadeSlide .3s ease}
+.quiz-progress{
+  display:flex;gap:4px;margin-bottom:20px;
+}
+.quiz-pip{flex:1;height:4px;border-radius:2px;background:var(--surface3);transition:all .3s}
+.quiz-pip.correct{background:var(--green)}
+.quiz-pip.wrong{background:var(--red)}
+.quiz-pip.current{background:var(--accent)}
+
+.quiz-question{
+  font-family:'Instrument Serif',serif;font-size:1.2rem;line-height:1.35;
+  margin-bottom:24px;
+}
+.quiz-options{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{
+  padding:16px 18px;border-radius:var(--radius-sm);
+  border:1.5px solid rgba(255,255,255,.08);background:var(--surface);
+  color:var(--text);font-family:'Sora',sans-serif;font-size:.82rem;
+  cursor:pointer;transition:all .2s;text-align:left;line-height:1.4;
+}
+.quiz-opt:hover{border-color:rgba(255,255,255,.15)}
+.quiz-opt.selected{border-color:var(--accent);background:var(--accent-glow)}
+.quiz-opt.correct{border-color:var(--green);background:rgba(74,222,128,.1);color:var(--green)}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(248,113,113,.1);color:var(--red)}
+.quiz-opt.quiz-explanation{
+  margin-top:16px;padding:14px 16px;border-radius:var(--radius-sm);
+  background:var(--surface2);font-size:.8rem;line-height:1.5;
+  color:var(--text-muted);display:none;
+}
+.quiz-explanation.show{display:block;animation:fadeSlide .3s ease}
+
+.quiz-next-btn{
+  margin-top:20px;width:100%;padding:16px;border-radius:var(--radius-sm);
+  border:none;background:var(--accent);color:var(--bg);
+  font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:all .2s;display:none;
+}
+.quiz-next-btn.show{display:block}
+.quiz-next-btn:active{transform:scale(.97)}
+
+.quiz-result{
+  text-align:center;padding:40px 20px;display:none;
+}
+.quiz-result.show{display:block;animation:fadeSlide .4s ease}
+.quiz-result .result-icon{font-size:4rem;margin-bottom:16px}
+.quiz-result h2{font-family:'Instrument Serif',serif;font-size:1.8rem;margin-bottom:8px}
+.quiz-result p{color:var(--text-muted);font-size:.85rem;margin.disabled{pointer-events:none}
+
+-bottom:6px}
+.quiz-result .score-big{
+  font-family:'Instrument Serif',serif;font-size:3rem;color:var(--accent);
+  margin:16px 0 4px;
+}
+.quiz-result .retry-btn{
+  margin-top:20px;padding:14px 40px;border-radius:var(--radius-sm);
+  border:2px solid var(--accent);background:transparent;color:var(--accent);
+  font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer;
+  transition:all .2s;
+}
+.quiz-result .retry-btn:active{transform:scale(.97)}
+
+/* ── PROFILE SCREEN ── */
+.profile-header{
+  text-align:center;padding:30px 20px 20px;
+}
+.avatar{
+  width:80px;height:80px;border-radius:50%;margin:0 auto 14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;font-weight:700;color:var(--bg);
+  border:3px solid rgba(240,168,48,.3);
+}
+.profile-header h2{font-size:1.15rem;font-weight:600}
+.profile-header p{font-size:.75rem;color:var(--text-muted);margin-top:3px}
+
+.stats-row{
+  display:flex;gap:10px;padding:0 20px;margin-bottom:20px;
+}
+.stat-card{
+  flex:1;padding:16px 12px;background:var(--surface);border-radius:var(--radius-sm);
+  text-align:center;border:1px solid rgba(255,255,255,.04);
+}
+.stat-card .stat-num{
+  font-family:'Instrument Serif',serif;font-size:1.5rem;color:var(--accent);line-height:1;
+}
+.stat-card .stat-label{font-size:.6rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;margin-top:5px}
+
+.profile-section{padding:0 20px;margin-bottom:20px}
+.profile-section h3{font-size:.85rem;font-weight:600;margin-bottom:12px}
+
+.cert-card{
+  padding:16px;background:var(--surface);border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,.04);margin-bottom:10px;
+  display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;
+}
+.cert-card:active{transform:scale(.98)}
+.cert-icon{
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+}
+.cert-info h4{font-size:.82rem;font-weight:500}
+.cert-info p{font-size:.65rem;color:var(--text-muted);margin-top:3px}
+
+.settings-list{display:flex;flex-direction:column;gap:2px}
+.setting-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:15px 16px;background:var(--surface);border-radius:var(--radius-sm);
+  cursor:pointer;transition:all .2s;
+}
+.setting-item:first-child{border-radius:var(--radius) var(--radius) var(--radius-sm) var(--radius-sm)}
+.setting-item:last-child{border-radius:var(--radius-sm) var(--radius-sm) var(--radius) var(--radius)}
+.setting-item:active{background:var(--surface2)}
+.setting-left{display:flex;align-items:center;gap:12px}
+.setting-icon{font-size:1.1rem}
+.setting-label{font-size:.82rem}
+.setting-right{color:var(--text-dim);font-size:.85rem}
+
+.toggle{
+  width:44px;height:24px;border-radius:12px;background:var(--surface3);
+  position:relative;cursor:pointer;transition:background .2s;
+}
+.toggle.on{background:var(--accent)}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:white;transition:transform .2s;
+}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ── BOOKMARK SCREEN ── */
+.bookmark-empty{
+  text-align:center;padding:60px 20px;
+}
+.bookmark-empty .empty-icon{font-size:3rem;margin-bottom:14px;opacity:.5}
+.bookmark-empty h3{font-size:1rem;font-weight:500;margin-bottom:6px}
+.bookmark-empty p{font-size:.78rem;color:var(--text-muted)}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 20px);
+  left:50%;transform:translateX(-50%) translateY(100px);
+  padding:14px 24px;background:var(--surface3);border-radius:var(--radius);
+  font-size:.8rem;font-weight:500;z-index:999;opacity:0;
+  transition:all .35s cubic-bezier(.4,0,.2,1);pointer-events:none;
+  border:1px solid rgba(255,255,255,.06);white-space:nowrap;
+  max-width:calc(100% - 40px);text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── MODAL ── */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  z-index:300;display:none;align-items:flex-end;justify-content:center;
+}
+.modal-overlay.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:480px;background:var(--surface);border-radius:var(--radius) var(--radius) 0 0;
+  padding:24px 20px calc(20px + var(--safe-bottom));
+  animation:slideUp .3s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:36px;height:4px;background:var(--surface3);border-radius:2px;margin:0 auto 20px}
+.modal h3{font-size:1rem;font-weight:600;margin-bottom:14px}
+.modal p{font-size:.82rem;color:var(--text-muted);line-height:1.5;margin-bottom:16px}
+.modal-actions{display:flex;gap:10px}
+.modal-btn{
+  flex:1;padding:14px;border-radius:var(--radius-sm);border:none;
+  font-family:'Sora',sans-serif;font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .2s;
+}
+.modal-btn.primary{background:var(--accent);color:var(--bg)}
+.modal-btn.secondary{background:var(--surface2);color:var(--text-muted)}
+
+/* ── CATEGORY COLORS ── */
+.cat-dev{background:rgba(96,165,250,.12);color:var(--blue)}
+.cat-design{background:rgba(244,114,182,.12);color:var(--pink)}
+.cat-data{background:rgba(167,139,250,.12);color:var(--purple)}
+.cat-business{background:rgba(74,222,128,.12);color:var(--green)}
+.cat-science{background:rgba(240,168,48,.12);color:var(--accent)}
+
+.thumb-dev{background:linear-gradient(135deg,#1e3a5f,#0f2744)}
+.thumb-design{background:linear-gradient(135deg,#3f1e3f,#2a1228)}
+.thumb-data{background:linear-gradient(135deg,#2d1f4e,#1a1235)}
+.thumb-business{background:linear-gradient(135deg,#1a3f2f,#0f2a1e)}
+.thumb-science{background:linear-gradient(135deg,#3f2f0f,#2a1f08)}
+
+/* ── SCROLLBAR ── */
+.lesson-text::-webkit-scrollbar{width:4px}
+.lesson-text::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:2px}
+
+/* ── RESPONSIVE ── */
+@media(min-width:481px){
+  .app{border-left:1px solid rgba(255,255,255,.03);border-right:1px solid rgba(255,255,255,.03)}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo">Lumina<span>.</span></div>
+    <div class="header-actions">
+      <button class="header-btn" onclick="showScreen('bookmarks')" title="Bookmarks">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="header-btn" style="position:relative" onclick="showToast('No new notifications')" title="Notifications">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="badge"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- HOME SCREEN -->
+  <div class="screen active" id="screen-home">
+    <div class="greeting">
+      <h1>Good <span id="time-greeting">evening</span>,<br><em>Alex</em></h1>
+      <p>Continue your learning journey</p>
+    </div>
+
+    <div class="streak-bar">
+      <div class="streak-info">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-text">
+          <h3>Daily Goal</h3>
+          <p id="goal-text">2 of 3 lessons completed</p>
+        </div>
+      </div>
+      <div class="streak-days">
+        <div class="num" id="streak-num">12</div>
+        <div class="label">day streak</div>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <h2>Continue Learning</h2>
+      <button onclick="showScreen('explore')">See all</button>
+    </div>
+    <div class="progress-ring-container" id="progress-rings"></div>
+
+    <div class="section-head">
+      <h2>Popular Courses</h2>
+      <button onclick="showScreen('explore')">Explore</button>
+    </div>
+    <div class="course-scroll" id="popular-courses"></div>
+
+    <div class="section-head">
+      <h2>Recommended For You</h2>
+    </div>
+    <div class="course-scroll" id="recommended-courses" style="padding-bottom:20px"></div>
+  </div>
+
+  <!-- EXPLORE SCREEN -->
+  <div class="screen" id="screen-explore">
+    <div class="search-bar">
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="search-input" placeholder="Search courses, topics, skills..." oninput="filterCourses()">
+    </div>
+    <div class="filter-chips" id="filter-chips"></div>
+    <div class="course-grid" id="course-grid"></div>
+  </div>
+
+  <!-- LEARN SCREEN -->
+  <div class="screen" id="screen-learn">
+    <!-- Default state -->
+    <div id="learn-default" style="padding:60px 20px;text-align:center">
+      <div style="font-size:3.5rem;margin-bottom:16px;opacity:.6">📚</div>
+      <h2 style="font-family:'Instrument Serif',serif;font-size:1.4rem;margin-bottom:8px">No Lesson Selected</h2>
+      <p style="color:var(--text-muted);font-size:.82rem;margin-bottom:24px;line-height:1.5">Choose a course from Home or Explore to start learning</p>
+      <button onclick="showScreen('explore')" style="padding:14px 32px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:var(--bg);font-family:'Sora',sans-serif;font-size:.85rem;font-weight:600;cursor:pointer">Browse Courses</button>
+    </div>
+
+    <!-- Lesson view -->
+    <div class="lesson-view" id="lesson-view">
+      <div class="lesson-hero" id="lesson-hero">
+        <div class="hero-bg" id="lesson-hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <button class="back-btn" onclick="closeLesson()">←</button>
+        <div class="lesson-title">
+          <h2 id="lesson-title-text"></h2>
+          <p id="lesson-subtitle"></p>
+        </div>
+      </div>
+      <div class="lesson-content">
+        <div class="lesson-tabs">
+          <button class="lesson-tab active" onclick="switchLessonTab('content',this)">Content</button>
+          <button class="lesson-tab" onclick="switchLessonTab('quiz',this)">Quiz</button>
+          <button class="lesson-tab" onclick="switchLessonTab('notes',this)">Notes</button>
+        </div>
+
+        <div class="lesson-tab-content active" id="tab-content"></div>
+
+        <div class="lesson-tab-content" id="tab-quiz">
+          <div class="quiz-container active" id="quiz-area"></div>
+          <div class="quiz-result" id="quiz-result"></div>
+        </div>
+
+        <div class="lesson-tab-content" id="tab-notes">
+          <div style="padding:10px 0">
+            <textarea id="notes-area" placeholder="Write your notes here..." style="width:100%;min-height:200px;background:var(--surface);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius-sm);padding:16px;color:var(--text);font-family:'Sora',sans-serif;font-size:.82rem;line-height:1.6;resize:vertical;outline:none" oninput="saveNotes()"></textarea>
+            <p style="font-size:.68rem;color:var(--text-dim);margin-top:8px">Notes are saved automatically</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKMARKS SCREEN -->
+  <div class="screen" id="screen-bookmarks">
+    <div class="section-head" style="padding-top:20px">
+      <h2>Saved Courses</h2>
+      <span id="bookmark-count" style="font-size:.75rem;color:var(--text-muted)">0 courses</span>
+    </div>
+    <div class="course-grid" id="bookmark-grid"></div>
+    <div class="bookmark-empty" id="bookmark-empty">
+      <div class="empty-icon">🔖</div>
+      <h3>No saved courses yet</h3>
+      <p>Tap the bookmark icon on any course to save it here</p>
+    </div>
+  </div>
+
+  <!-- PROFILE SCREEN -->
+  <div class="screen" id="screen-profile">
+    <div class="profile-header">
+      <div class="avatar">A</div>
+      <h2>Alex Johnson</h2>
+      <p>Premium Learner since 2024</p>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-courses">0</div>
+        <div class="stat-label">Courses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-hours">0</div>
+        <div class="stat-label">Hours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="stat-certs">0</div>
+        <div class="stat-label">Certs</div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <h3>Certificates</h3>
+      <div id="cert-list"></div>
+    </div>
+
+    <div class="profile-section">
+      <h3>Settings</h3>
+      <div class="settings-list">
+        <div class="setting-item" onclick="toggleNotif(this)">
+          <div class="setting-left">
+            <span class="setting-icon">🔔</span>
+            <span class="setting-label">Notifications</span>
+          </div>
+          <div class="toggle on" id="toggle-notif"></div>
+        </div>
+        <div class="setting-item" onclick="toggleDark(this)">
+          <div class="setting-left">
+            <span class="setting-icon">🌙</span>
+            <span class="setting-label">Dark Mode</span>
+          </div>
+          <div class="toggle on" id="toggle-dark"></div>
+        </div>
+        <div class="setting-item" onclick="showToast('Offline mode coming soon')">
+          <div class="setting-left">
+            <span class="setting-icon">📥</span>
+            <span class="setting-label">Offline Downloads</span>
+          </div>
+          <div class="setting-right">›</div>
+        </div>
+        <div class="setting-item" onclick="showToast('Language settings coming soon')">
+          <div class="setting-left">
+            <span class="setting-icon">🌐</span>
+            <span class="setting-label">Language</span>
+          </div>
+          <div class="setting-right">English ›</div>
+        </div>
+        <div class="setting-item" onclick="resetProgress()">
+          <div class="setting-left">
+            <span class="setting-icon">🔄</span>
+            <span class="setting-label">Reset Progress</span>
+          </div>
+          <div class="setting-right">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('home')" data-screen="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Home
+  </button>
+  <button class="nav-item" onclick="showScreen('explore')" data-screen="explore">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+    Explore
+  </button>
+  <button class="nav-item" onclick="showScreen('learn')" data-screen="learn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    Learn
+  </button>
+  <button class="nav-item" onclick="showScreen('bookmarks')" data-screen="bookmarks">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+    Saved
+  </button>
+  <button class="nav-item" onclick="showScreen('profile')" data-screen="profile">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    Profile
+  </button>
+</nav>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const courses = [
+  {
+    id:1, title:"JavaScript Fundamentals", category:"Development",
+    catClass:"cat-dev", thumbClass:"thumb-dev", emoji:"⚡",
+    instructor:"Sarah Chen", duration:"8h 30m", lessons:24, rating:4.9, students:12400,
+    progress:65,
+    description:"Master the core concepts of JavaScript from variables to async programming.",
+    lessonContent:[
+      {title:"Variables & Data Types",subtitle:"Lesson 1 of 24",
+       text:`<h3>Understanding Variables</h3><p>JavaScript provides three ways to declare variables: <code>var</code>, <code>let</code>, and <code>const</code>. Modern JavaScript favors <code>let</code> and <code>const</code> for their block-scoping behavior.</p><div class="code-block">const name = "Lumina";<br>let counter = 0;<br>const PI = 3.14159;<br><br>// Variables can hold different types<br>let isActive = true;&nbsp;&nbsp;&nbsp;&nbsp;// Boolean<br>let items = [1, 2, 3];&nbsp;&nbsp;// Array<br>let user = { age: 25 };&nbsp;// Object</div><h3>Data Types</h3><p>JavaScript has 7 primitive types: <code>string</code>, <code>number</code>, <code>bigint</code>, <code>boolean</code>, <code>undefined</code>, <code>symbol</code>, and <code>null</code>. Everything else is an object.</p><div class="highlight">💡 Pro tip: Use <code>typeof</code> operator to check the type of any value at runtime.</div><p>Understanding type coercion is crucial. JavaScript will automatically convert types in certain contexts, which can lead to unexpected results if you're not careful.</p><div class="code-block">"5" + 3&nbsp;&nbsp;// "53" (string concatenation)<br>"5" - 3&nbsp;&nbsp;// 2&nbsp;&nbsp;(numeric subtraction)<br>true + 1 // 2&nbsp;&nbsp;(boolean → number)</div>`,
+       quiz:[
+         {q:"Which keyword declares a block-scoped variable that can be reassigned?",opts:["var","let","const","define"],correct:1,explain:"<code>let</code> declares a block-scoped variable that can be reassigned. <code>const</code> is block-scoped but cannot be reassigned. <code>var</code> is function-scoped."},
+         {q:"What is the result of: typeof null?",opts:["'null'","'undefined'","'object'","'boolean'"],correct:2,explain:"This is a well-known JavaScript quirk. <code>typeof null</code> returns 'object' due to a legacy bug in the language that was never fixed for backward compatibility."},
+         {q:"What does '5' + 3 evaluate to?",opts:["8","'53'", "53","Error"],correct:1,explain:"When the + operator encounters a string, it coerces the other operand to a string and performs concatenation. '5' + 3 = '53'."}
+       ]
+      },
+      {title:"Functions & Scope",subtitle:"Lesson 2 of 24",
+       text:`<h3>Function Declarations</h3><p>Functions are first-class citizens in JavaScript. They can be assigned to variables, passed as arguments, and returned from other functions.</p><div class="code-block">// Function declaration<br>function greet(name) {<br>&nbsp;&nbsp;return \`Hello, \${name}!\`;<br>}<br><br>// Arrow function<br>const add = (a, b) => a + b;<br><br>// Function with default params<br>const power = (base, exp = 2) =><br>&nbsp;&nbsp;base ** exp;</div><h3>Closures & Scope</h3><p>A closure is a function that remembers the variables from its outer scope even after the outer function has finished executing.</p><div class="code-block">function createCounter() {<br>&nbsp;&nbsp;let count = 0;<br>&nbsp;&nbsp;return () => ++count;<br>}<br>const next = createCounter();<br>next(); // 1<br>next(); // 2</div><div class="highlight">🔑 Closures are the foundation of data privacy in JavaScript and are used extensively in React hooks, event handlers, and module patterns.</div>`,
+       quiz:[
+         {q:"What is a closure in JavaScript?",opts:["A locked function","A function with its lexical scope","A type of loop","An error handler"],correct:1,explain:"A closure is a function that has access to variables from its outer (enclosing) function's scope, even after the outer function has returned."},
+         {q:"What does the arrow function (a, b) => a + b return when called with (3, 4)?",opts:["undefined","7","[3,4]","Error"],correct:1,explain:"Arrow functions with expression bodies implicitly return the result of the expression. 3 + 4 = 7."},
+         {q:"What is the default value of the exp parameter in: (base, exp = 2) => base ** exp?",opts:["0","1","2","undefined"],correct:2,explain:"Default parameters are used when the argument is undefined. The default value for exp is 2."}
+       ]
+      }
+    ]
+  },
+  {
+    id:2, title:"UI/UX Design Principles", category:"Design",
+    catClass:"cat-design", thumbClass:"thumb-design", emoji:"🎨",
+    instructor:"Maya Rodriguez", duration:"6h 15m", lessons:18, rating:4.8, students:8900,
+    progress:30,
+    description:"Learn the fundamental principles of user interface and experience design.",
+    lessonContent:[
+      {title:"Visual Hierarchy",subtitle:"Lesson 1 of 18",
+       text:`<h3>What is Visual Hierarchy?</h3><p>Visual hierarchy is the arrangement of design elements in order of importance. It guides the viewer's eye through the content in a deliberate sequence.</p><h3>The Key Principles</h3><p><strong>1. Size & Scale:</strong> Larger elements attract attention first. Use size to emphasize key information.</p><p><strong>2. Color & Contrast:</strong> High-contrast elements stand out. Use your accent color sparingly for maximum impact.</p><p><strong>3. Typography:</strong> Font weight, size, and style create reading order. A bold headline paired with light body text creates clear hierarchy.</p><div class="highlight">🎯 The 60-30-10 rule: 60% dominant color, 30% secondary color, 10% accent color creates balanced, professional designs.</div><p><strong>4. Spacing & Proximity:</strong> Related items should be grouped together. White space is not empty space — it's a powerful design tool.</p><p><strong>5. Position:</strong> Elements at the top and left (in LTR languages) are seen first. Place your most important content in these prime positions.</p>`,
+       quiz:[
+         {q:"What is the primary purpose of visual hierarchy?",opts:["Make things pretty","Guide the viewer's eye","Use more colors","Fill empty space"],correct:1,explain:"Visual hierarchy is specifically about guiding the viewer's eye through content in a deliberate sequence of importance."},
+         {q:"What is the 60-30-10 rule?",opts:["A grid system","A color distribution rule","A typography scale","A spacing guideline"],correct:1,explain:"The 60-30-10 rule is a color distribution guideline: 60% dominant color, 30% secondary, 10% accent for balanced designs."},
+         {q:"Which element attracts attention first in visual hierarchy?",opts:["The smallest element","The largest element","The last element","The centered element"],correct:1,explain:"Size and scale are primary drivers of visual hierarchy. Larger elements naturally attract the eye first."}
+       ]
+      }
+    ]
+  },
+  {
+    id:3, title:"Python for Data Science", category:"Data Science",
+    catClass:"cat-data", thumbClass:"thumb-data", emoji:"🐍",
+    instructor:"Dr. James Park", duration:"12h 45m", lessons:36, rating:4.9, students:15600,
+    progress:0,
+    description:"From Python basics to advanced data analysis with NumPy and Pandas.",
+    lessonContent:[
+      {title:"Introduction to NumPy",subtitle:"Lesson 10 of 36",
+       text:`<h3>Why NumPy?</h3><p>NumPy is the fundamental package for scientific computing in Python. It provides powerful N-dimensional array objects and tools for integrating C/C++ code.</p><div class="code-block">import numpy as np<br><br># Create arrays<br>arr = np.array([1, 2, 3, 4, 5])<br>matrix = np.zeros((3, 3))<br>random_arr = np.random.randn(1000)<br><br># Vectorized operations (no loops!)<br>result = arr * 2 + 1<br># [3, 5, 7, 9, 11]</div><h3>Array Operations</h3><p>NumPy's power lies in vectorized operations — performing operations on entire arrays at once without explicit Python loops. This is 10-100x faster than pure Python.</p><div class="highlight">⚡ NumPy arrays are stored in contiguous memory blocks, making them dramatically faster than Python lists for numerical operations.</div><div class="code-block"># Statistical operations<br>data = np.random.randn(10000)<br>print(f"Mean: {data.mean():.4f}")<br>print(f"Std:&nbsp; {data.std():.4f}")<br><br># Reshaping<br>arr = np.arange(12)<br>reshaped = arr.reshape(3, 4)</div>`,
+       quiz:[
+         {q:"What is the main advantage of NumPy arrays over Python lists?",opts:["They look better","Vectorized operations are much faster","They use less code","They are easier to type"],correct:1,explain:"NumPy arrays support vectorized operations that operate on entire arrays at once, which is 10-100x faster than Python loops over lists."},
+         {q:"What does np.zeros((3,3)) create?",opts:["A 1D array of 3 zeros","A 3x3 matrix of zeros","3 separate arrays","An error"],correct:1,explain:"np.zeros((3,3)) creates a 3x3 matrix (2D array) filled with zeros."},
+         {q:"What does arr.reshape(3, 4) do to an array of 12 elements?",opts:["Deletes elements","Creates a 3x4 matrix","Sorts the array","Reverses the array"],correct:1,explain:"reshape(3, 4) reorganizes the 12 elements into a matrix with 3 rows and 4 columns."}
+       ]
+      }
+    ]
+  },
+  {
+    id:4, title:"Business Strategy 101", category:"Business",
+    catClass:"cat-business", thumbClass:"thumb-business", emoji:"📊",
+    instructor:"Michael Torres", duration:"5h 20m", lessons:15, rating:4.7, students:6200,
+    progress:80,
+    description:"Learn strategic frameworks used by top consulting firms and Fortune 500 companies.",
+    lessonContent:[
+      {title:"Porter's Five Forces",subtitle:"Lesson 5 of 15",
+       text:`<h3>Understanding Competitive Forces</h3><p>Michael Porter's Five Forces framework helps analyze the competitive environment of an industry. It goes beyond direct competitors to examine the full landscape of competitive pressure.</p><h3>The Five Forces</h3><p><strong>1. Competitive Rivalry:</strong> The number and strength of competitors. High rivalry reduces profitability for all players.</p><p><strong>2. Supplier Power:</strong> How easily can suppliers drive up prices? Few suppliers = high power.</p><p><strong>3. Buyer Power:</strong> How easily can buyers drive down prices? Few buyers = high power.</p><p><strong>4. Threat of Substitution:</strong> Can customers find a different way to solve their problem?</p><p><strong>5. Threat of New Entry:</strong> How easy is it for new competitors to enter the market?</p><div class="highlight">💡 The more powerful each force, the more difficult it is for companies to raise prices and earn profits. Strategy is about positioning yourself where forces are weakest.</div>`,
+       quiz:[
+         {q:"How many forces does Porter's framework analyze?",opts:["3","4","5","6"],correct:2,explain:"Porter's Five Forces analyzes: competitive rivalry, supplier power, buyer power, threat of substitution, and threat of new entry."},
+         {q:"When supplier power is high, what typically happens to industry profitability?",opts:["It increases","It decreases","It stays the same","It doubles"],correct:1,explain:"High supplier power means suppliers can charge more, which increases costs and reduces profitability for companies in the industry."},
+         {q:"What does 'threat of substitution' refer to?",opts:["New competitors entering","Existing competitors growing","Customers finding alternative solutions","Government regulation"],correct:2,explain:"Threat of substitution refers to the possibility that customers will find a different way to meet their needs, reducing demand for the industry's products."}
+       ]
+      }
+    ]
+  },
+  {
+    id:5, title:"Machine Learning A-Z", category:"Data Science",
+    catClass:"cat-data", thumbClass:"thumb-data", emoji:"🤖",
+    instructor:"Dr. Lisa Wang", duration:"15h 10m", lessons:42, rating:4.8, students:18300,
+    progress:12,
+    description:"Complete machine learning course covering supervised, unsupervised, and deep learning.",
+    lessonContent:[
+      {title:"Linear Regression",subtitle:"Lesson 3 of 42",
+       text:`<h3>The Foundation of ML</h3><p>Linear regression is the gateway to machine learning. It models the relationship between a dependent variable and one or more independent variables by fitting a linear equation.</p><div class="code-block">from sklearn.linear_model import LinearRegression<br><br># Prepare data<br>X = [[1], [2], [3], [4], [5]]<br>y = [2, 4, 5, 4, 5]<br><br># Train model<br>model = LinearRegression()<br>model.fit(X, y)<br><br># Predict<br>print(model.predict([[6]])) # [5.8]</div><h3>Cost Function</h3><p>The model minimizes the Mean Squared Error (MSE) between predicted and actual values. This is the "cost" that gradient descent optimizes.</p><div class="highlight">📐 The line of best fit minimizes the sum of squared residuals: MSE = (1/n) Σ(yᵢ - ŷᵢ)²</div>`,
+       quiz:[
+         {q:"What does linear regression try to minimize?",opts:["Maximum error","Mean Squared Error","Total distance","Number of features"],correct:1,explain:"Linear regression minimizes the Mean Squared Error (MSE), which is the average of squared differences between predicted and actual values."},
+         {q:"What type of learning is linear regression?",opts:["Unsupervised","Supervised","Reinforcement","Semi-supervised"],correct:1,explain:"Linear regression is supervised learning because it learns from labeled data (input-output pairs) to make predictions."},
+         {q:"What does model.fit(X, y) do?",opts:["Tests the model","Trains the model on data","Saves the model","Deletes the model"],correct:1,explain:"The .fit() method trains the model by learning the relationship between features (X) and target values (y)."}
+       ]
+      }
+    ]
+  },
+  {
+    id:6, title:"React & Next.js Mastery", category:"Development",
+    catClass:"cat-dev", thumbClass:"thumb-dev", emoji:"⚛️",
+    instructor:"Tom Bradley", duration:"10h 55m", lessons:30, rating:4.9, students:9800,
+    progress:45,
+    description:"Build production-ready applications with React 19 and Next.js 15.",
+    lessonContent:[
+      {title:"React Hooks Deep Dive",subtitle:"Lesson 8 of 30",
+       text:`<h3>The Power of Hooks</h3><p>Hooks let you use state and other React features without writing classes. They make components more reusable and logic easier to extract.</p><div class="code-block">import { useState, useEffect } from 'react';<br><br>function useWindowSize() {<br>&nbsp;&nbsp;const [size, setSize] = useState({<br>&nbsp;&nbsp;&nbsp;&nbsp;width: window.innerWidth,<br>&nbsp;&nbsp;&nbsp;&nbsp;height: window.innerHeight<br>&nbsp;&nbsp;});<br><br>&nbsp;&nbsp;useEffect(() => {<br>&nbsp;&nbsp;&nbsp;&nbsp;const handleResize = () =><br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;setSize({<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;width: window.innerWidth,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;height: window.innerHeight<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;});<br>&nbsp;&nbsp;&nbsp;&nbsp;window.addEventListener('resize', handleResize);<br>&nbsp;&nbsp;&nbsp;&nbsp;return () => window.removeEventListener('resize', handleResize);<br>&nbsp;&nbsp;}, []);<br><br>&nbsp;&nbsp;return size;<br>}</div><div class="highlight">🎯 Custom hooks are the secret to clean React code. If two components share the same logic, extract it into a custom hook.</div>`,
+       quiz:[
+         {q:"What is the purpose of the dependency array in useEffect?",opts:["To list imported modules","To control when the effect re-runs","To define function parameters","To set initial state"],correct:1,explain:"The dependency array tells React when to re-run the effect. An empty array [] means run once on mount. Variables in the array trigger re-runs when they change."},
+         {q:"What should the cleanup function in useEffect return?",opts:["A boolean","A new component","A function","Nothing"],correct:2,explain:"The cleanup function should return a function that cleans up resources (event listeners, subscriptions, timers) to prevent memory leaks."},
+         {q:"What makes a custom hook different from a regular function?",opts:["It must return JSX","It can use other hooks","It must start with 'use'","Both B and C"],correct:3,explain:"Custom hooks must start with 'use' (by convention and linting rules) and they can call other hooks. This is what distinguishes them from regular functions."}
+       ]
+      }
+    ]
+  },
+  {
+    id:7, title:"Figma for Beginners", category:"Design",
+    catClass:"cat-design", thumbClass:"thumb-design", emoji:"✏️",
+    instructor:"Nina Kowalski", duration:"4h 40m", lessons:16, rating:4.6, students:7100,
+    progress:0,
+    description:"Learn to design beautiful interfaces with Figma from scratch.",
+    lessonContent:[
+      {title:"Your First Figma Project",subtitle:"Lesson 1 of 16",
+       text:`<h3>Getting Started</h3><p>Figma is a browser-based design tool that has revolutionized how teams collaborate on interface design. Unlike traditional tools, Figma allows real-time multiplayer editing.</p><h3>Key Concepts</h3><p><strong>Frames:</strong> The foundation of your design. Frames are like artboards — they define the boundaries of your design area.</p><p><strong>Auto Layout:</strong> Figma's most powerful feature. It creates responsive designs that adapt to content changes automatically.</p><p><strong>Components:</strong> Reusable design elements. Change the master, and every instance updates automatically.</p><div class="highlight">🎨 Pro tip: Start with a design system. Create your color styles, text styles, and components before designing screens. It saves hours of work later.</div>`,
+       quiz:[
+         {q:"What are Frames in Figma?",opts:["Animation effects","Artboards/design boundaries","Export settings","Collaboration tools"],correct:1,explain:"Frames are the foundation of Figma designs — they serve as artboards that define the boundaries of your design areas."},
+         {q:"What does Auto Layout do?",opts:["Automatically saves files","Creates responsive designs that adapt to content","Lays out frames alphabetically","Automatically exports designs"],correct:1,explain:"Auto Layout creates responsive designs that automatically adapt when content changes, making it easy to maintain consistent spacing and alignment."},
+         {q:"What happens when you change a Component master?",opts:["Nothing happens","Only the master changes","Every instance updates automatically","Figma asks for confirmation"],correct:2,explain:"When you modify a component's master, all instances throughout your design update automatically. This is the power of component-based design."}
+       ]
+      }
+    ]
+  },
+  {
+    id:8, title:"Quantum Physics Intro", category:"Science",
+    catClass:"cat-science", thumbClass:"thumb-science", emoji:"⚛️",
+    instructor:"Prof. Richard Kim", duration:"7h 20m", lessons:20, rating:4.7, students:4500,
+    progress:0,
+    description:"Explore the fascinating world of quantum mechanics from wave-particle duality to entanglement.",
+    lessonContent:[
+      {title:"Wave-Particle Duality",subtitle:"Lesson 1 of 20",
+       text:`<h3>The Great Paradox</h3><p>One of the most mind-bending concepts in physics: light and matter exhibit both wave-like and particle-like behavior, depending on how we observe them.</p><h3>Historical Context</h3><p>In the early 20th century, physicists faced a dilemma. Experiments showed that light behaves as a wave (interference patterns) AND as particles (photoelectric effect).</p><div class="highlight">🌟 Einstein won his Nobel Prize not for relativity, but for explaining the photoelectric effect — proving light has particle properties.</div><h3>The Double-Slit Experiment</h3><p>When particles are fired through two slits, they create an interference pattern — as if each particle went through both slits simultaneously. But when we observe which slit the particle goes through, the interference pattern disappears.</p><p>This suggests that observation itself affects reality at the quantum level — a concept that still challenges our understanding of the universe.</p>`,
+       quiz:[
+         {q:"What does wave-particle duality mean?",opts:["Light is only a wave","Matter is only particles","Light and matter show both wave and particle behavior","Waves are made of particles"],correct:2,explain:"Wave-particle duality means that all matter and light exhibit both wave-like and particle-like properties depending on the experimental setup."},
+         {q:"What did Einstein win his Nobel Prize for?",opts:["Theory of Relativity","Photoelectric effect","E=mc²","Brownian motion"],correct:1,explain:"Einstein won the 1921 Nobel Prize in Physics for his explanation of the photoelectric effect, which demonstrated the particle nature of light."},
+         {q:"What happens in the double-slit experiment when we observe the particles?",opts:["The pattern gets brighter","The interference pattern disappears","Nothing changes","The particles speed up"],correct:1,explain:"When we observe which slit particles pass through, the interference pattern disappears and particles behave like classical particles. Observation affects the quantum state."}
+       ]
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════
+let state = {
+  currentScreen: 'home',
+  currentCourse: null,
+  currentLesson: 0,
+  bookmarks: JSON.parse(localStorage.getItem('lumina_bookmarks') || '[]'),
+  progress: JSON.parse(localStorage.getItem('lumina_progress') || '{}'),
+  notes: JSON.parse(localStorage.getItem('lumina_notes') || '{}'),
+  completedLessons: JSON.parse(localStorage.getItem('lumina_completed') || '[]'),
+  quizState: { current: 0, answers: [], active: false },
+  streak: parseInt(localStorage.getItem('lumina_streak') || '12'),
+  goalsCompleted: parseInt(localStorage.getItem('lumina_goals') || '2'),
+};
+
+function saveState() {
+  localStorage.setItem('lumina_bookmarks', JSON.stringify(state.bookmarks));
+  localStorage.setItem('lumina_progress', JSON.stringify(state.progress));
+  localStorage.setItem('lumina_notes', JSON.stringify(state.notes));
+  localStorage.setItem('lumina_completed', JSON.stringify(state.completedLessons));
+  localStorage.setItem('lumina_streak', state.streak);
+  localStorage.setItem('lumina_goals', state.goalsCompleted);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.toggle('active', n.dataset.screen === name);
+  });
+  state.currentScreen = name;
+  if (name === 'bookmarks') renderBookmarks();
+  if (name === 'profile') renderProfile();
+  if (name === 'home') renderHome();
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════
+function showModal(title, desc, onConfirm) {
+  const overlay = document.getElementById('modal-overlay');
+  document.getElementById('modal-content').innerHTML = `
+    <h3>${title}</h3>
+    <p>${desc}</p>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn primary" id="modal-confirm">Confirm</button>
+    </div>
+  `;
+  overlay.classList.add('show');
+  document.getElementById('modal-confirm').onclick = () => { onConfirm(); closeModal(); };
+}
+function closeModal(e) {
+  if (e && e.target !== e.currentTarget) return;
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+// ═══════════════════════════════════════
+// HOME SCREEN
+// ═══════════════════════════════════════
+function renderHome() {
+  // Time greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  document.getElementById('time-greeting').textContent = greet;
+  document.getElementById('streak-num').textContent = state.streak;
+  document.getElementById('goal-text').textContent = `${state.goalsCompleted} of 3 lessons completed`;
+
+  // Progress rings (courses with progress > 0)
+  const inProgress = courses.filter(c => {
+    const p = state.progress[c.id] ?? c.progress;
+    return p > 0 && p < 100;
+  });
+  const ringsEl = document.getElementById('progress-rings');
+  if (inProgress.length === 0) {
+    ringsEl.innerHTML = '<div style="padding:20px;color:var(--text-muted);font-size:.8rem">Start a course to see your progress here</div>';
+  } else {
+    ringsEl.innerHTML = inProgress.map(c => {
+      const p = state.progress[c.id] ?? c.progress;
+      const circ = 2 * Math.PI * 27;
+      const offset = circ - (p / 100) * circ;
+      const col = c.catClass.replace('cat-','');
+      const colors = {dev:'var(--blue)',design:'var(--pink)',data:'var(--purple)',business:'var(--green)',science:'var(--accent)'};
+      const color = colors[col] || 'var(--accent)';
+      return `<div class="progress-card" onclick="openCourse(${c.id})">
+        <div class="ring-wrap"><div class="progress-ring">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle class="bg" cx="32" cy="32" r="27"/>
+            <circle class="fg" cx="32" cy="32" r="27" stroke="${color}" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+          </svg>
+          <div class="pct" style="color:${color}">${p}%</div>
+        </div></div>
+        <h4>${c.title}</h4>
+        <p>${c.lessons} lessons</p>
+      </div>`;
+    }).join('');
+  }
+
+  // Popular courses
+  const popular = [...courses].sort((a,b) => b.students - a.students).slice(0,5);
+  document.getElementById('popular-courses').innerHTML = popular.map(c => renderCourseCard(c)).join('');
+
+  // Recommended
+  const recommended = courses.filter(c => (state.progress[c.id] ?? c.progress) === 0).slice(0,5);
+  document.getElementById('recommended-courses').innerHTML = recommended.length
+    ? recommended.map(c => renderCourseCard(c)).join('')
+    : '<div style="padding:20px;color:var(--text-muted);font-size:.8rem">You\'ve started all available courses!</div>';
+}
+
+function renderCourseCard(c) {
+  const isBookmarked = state.bookmarks.includes(c.id);
+  return `<div class="course-card" onclick="openCourse(${c.id})">
+    <div class="course-thumb ${c.thumbClass}">
+      <div class="thumb-bg">${c.emoji}</div>
+      <div class="play-overlay">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+    </div>
+    <div class="course-body">
+      <span class="course-tag ${c.catClass}">${c.category}</span>
+      <h3>${c.title}</h3>
+      <div class="course-meta">
+        <span>⏱ ${c.duration}</span>
+        <span>📖 ${c.lessons} lessons</span>
+        <span>⭐ ${c.rating}</span>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════
+// EXPLORE SCREEN
+// ═══════════════════════════════════════
+function renderExplore() {
+  const cats = ['All', ...new Set(courses.map(c => c.category))];
+  document.getElementById('filter-chips').innerHTML = cats.map((c,i) =>
+    `<button class="chip${i===0?' active':''}" onclick="selectFilter('${c}',this)">${c}</button>`
+  ).join('');
+  renderCourseGrid(courses);
+}
+
+function selectFilter(cat, el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  const filtered = cat === 'All' ? courses : courses.filter(c => c.category === cat);
+  renderCourseGrid(filtered);
+}
+
+function filterCourses() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!q) { renderCourseGrid(courses); return; }
+  const filtered = courses.filter(c =>
+    c.title.toLowerCase().includes(q) ||
+    c.category.toLowerCase().includes(q) ||
+    c.instructor.toLowerCase().includes(q) ||
+    c.description.toLowerCase().includes(q)
+  );
+  renderCourseGrid(filtered);
+}
+
+function renderCourseGrid(list) {
+  const grid = document.getElementById('course-grid');
+  if (!list.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);font-size:.85rem">No courses found</div>';
+    return;
+  }
+  grid.innerHTML = list.map(c => {
+    const isBookmarked = state.bookmarks.includes(c.id);
+    return `<div class="grid-card" onclick="openCourse(${c.id})">
+      <div class="grid-thumb ${c.thumbClass}">${c.emoji}</div>
+      <div class="grid-info">
+        <div class="tag ${c.catClass}">${c.category}</div>
+        <h3>${c.title}</h3>
+        <div class="meta">
+          <span>${c.duration}</span>
+          <span>${c.lessons} lessons</span>
+          <span class="rating">⭐ ${c.rating}</span>
+        </div>
+      </div>
+      <button onclick="event.stopPropagation();toggleBookmark(${c.id})" style="background:none;border:none;color:${isBookmarked?'var(--accent)':'var(--text-dim)'};font-size:1.2rem;cursor:pointer;padding:8px">
+        ${isBookmarked ? '★' : '☆'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+// BOOKMARKS
+// ═══════════════════════════════════════
+function toggleBookmark(id) {
+  const idx = state.bookmarks.indexOf(id);
+  if (idx > -1) {
+    state.bookmarks.splice(idx, 1);
+    showToast('Removed from saved courses');
+  } else {
+    state.bookmarks.push(id);
+    showToast('Saved to bookmarks');
+  }
+  saveState();
+  if (state.currentScreen === 'explore') renderExplore();
+  if (state.currentScreen === 'bookmarks') renderBookmarks();
+}
+
+function renderBookmarks() {
+  const grid = document.getElementById('bookmark-grid');
+  const empty = document.getElementById('bookmark-empty');
+  const bmCourses = courses.filter(c => state.bookmarks.includes(c.id));
+  document.getElementById('bookmark-count').textContent = bmCourses.length + ' courses';
+
+  if (!bmCourses.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    grid.innerHTML = bmCourses.map(c => {
+      return `<div class="grid-card" onclick="openCourse(${c.id})">
+        <div class="grid-thumb ${c.thumbClass}">${c.emoji}</div>
+        <div class="grid-info">
+          <div class="tag ${c.catClass}">${c.category}</div>
+          <h3>${c.title}</h3>
+          <div class="meta">
+            <span>${c.duration}</span>
+            <span>${c.lessons} lessons</span>
+          </div>
+        </div>
+        <button onclick="event.stopPropagation();toggleBookmark(${c.id})" style="background:none;border:none;color:var(--accent);font-size:1.2rem;cursor:pointer;padding:8px">★</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+// ═══════════════════════════════════════
+// LESSON VIEWER
+// ═══════════════════════════════════════
+function openCourse(id) {
+  const course = courses.find(c => c.id === id);
+  if (!course) return;
+  state.currentCourse = course;
+  state.currentLesson = 0;
+
+  document.getElementById('learn-default').style.display = 'none';
+  const lv = document.getElementById('lesson-view');
+  lv.classList.add('active');
+  lv.classList.remove('hidden');
+
+  loadLesson(0);
+  showScreen('learn');
+}
+
+function closeLesson() {
+  document.getElementById('learn-default').style.display = 'block';
+  const lv = document.getElementById('lesson-view');
+  lv.classList.remove('active');
+  lv.classList.add('hidden');
+  state.currentCourse = null;
+}
+
+function loadLesson(idx) {
+  const c = state.currentCourse;
+  if (!c || !c.lessonContent[idx]) return;
+  state.currentLesson = idx;
+  const lesson = c.lessonContent[idx];
+
+  document.getElementById('lesson-hero-bg').textContent = c.emoji;
+  document.getElementById('lesson-hero').className = 'lesson-hero ' + c.thumbClass;
+  document.getElementById('lesson-title-text').textContent = lesson.title;
+  document.getElementById('lesson-subtitle').textContent = `${lesson.subtitle} · ${c.title}`;
+
+  // Content tab
+  const contentTab = document.getElementById('tab-content');
+  const lessonKey = `${c.id}-${idx}`;
+  const isCompleted = state.completedLessons.includes(lessonKey);
+  contentTab.innerHTML = `
+    <div class="lesson-text">${lesson.text}</div>
+    <div class="lesson-nav-btns">
+      <button class="lesson-nav-btn prev" onclick="loadLesson(${idx-1})" ${idx===0?'disabled':''}>← Previous</button>
+      <button class="lesson-nav-btn next" onclick="${idx < c.lessonContent.length - 1 ? `loadLesson(${idx+1})` : `completeCourse(${c.id})`}">
+        ${idx < c.lessonContent.length - 1 ? 'Next →' : 'Complete ✓'}
+      </button>
+    </div>
+    ${!isCompleted ? `<button onclick="markComplete('${lessonKey}')" style="width:100%;margin-top:12px;padding:12px;border-radius:var(--radius-sm);border:1.5px solid var(--green);background:transparent;color:var(--green);font-family:'Sora',sans-serif;font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s">Mark as Complete ✓</button>` : `<div style="text-align:center;margin-top:12px;padding:10px;color:var(--green);font-size:.8rem;font-weight:500">✓ Completed</div>`}
+  `;
+
+  // Notes tab
+  document.getElementById('notes-area').value = state.notes[lessonKey] || '';
+
+  // Quiz tab
+  if (lesson.quiz) {
+    state.quizState = { current: 0, answers: [], active: true };
+    renderQuiz(lesson.quiz);
+  }
+
+  // Reset tabs to content
+  switchLessonTab('content', document.querySelector('.lesson-tab'));
+  window.scrollTo(0, 0);
+}
+
+function markComplete(key) {
+  if (!state.completedLessons.includes(key)) {
+    state.completedLessons.push(key);
+    state.goalsCompleted = Math.min(3, state.goalsCompleted + 1);
+    saveState();
+    showToast('Lesson marked as complete!');
+    loadLesson(state.currentLesson);
+  }
+}
+
+function completeCourse(id) {
+  state.progress[id] = 100;
+  saveState();
+  showModal(
+    'Course Complete! 🎉',
+    'Congratulations on completing this course! Your certificate is now available.',
+    () => { closeLesson(); showScreen('profile'); }
+  );
+}
+
+function switchLessonTab(tab, el) {
+  document.querySelectorAll('.lesson-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.lesson-tab-content').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+function saveNotes() {
+  if (!state.currentCourse) return;
+  const key = `${state.currentCourse.id}-${state.currentLesson}`;
+  state.notes[key] = document.getElementById('notes-area').value;
+  localStorage.setItem('lumina_notes', JSON.stringify(state.notes));
+}
+
+// ═══════════════════════════════════════
+// QUIZ ENGINE
+// ═══════════════════════════════════════
+function renderQuiz(questions) {
+  const qs = state.quizState;
+  const area = document.getElementById('quiz-area');
+  const result = document.getElementById('quiz-result');
+  result.classList.remove('show');
+  area.style.display = 'block';
+
+  if (qs.current >= questions.length) {
+    showQuizResult(questions);
+    return;
+  }
+
+  const q = questions[qs.current];
+  area.innerHTML = `
+    <div class="quiz-progress">
+      ${questions.map((_, i) => {
+        let cls = '';
+        if (i < qs.current) cls = qs.answers[i] === questions[i].correct ? 'correct' : 'wrong';
+        else if (i === qs.current) cls = 'current';
+        return `<div class="quiz-pip ${cls}"></div>`;
+      }).join('')}
+    </div>
+    <div style="font-size:.7rem;color:var(--text-muted);margin-bottom:10px">Question ${qs.current + 1} of ${questions.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((opt, i) => `<button class="quiz-opt" onclick="selectQuizAnswer(${i},${q.correct},'${encodeURIComponent(q.explain)}',${questions.length})">${opt}</button>`).join('')}
+    </div>
+    <div class="quiz-explanation" id="quiz-explain"></div>
+    <button class="quiz-next-btn" id="quiz-next" onclick="nextQuizQuestion(${questions.length})">${qs.current < questions.length - 1 ? 'Next Question →' : 'See Results'}</button>
+  `;
+}
+
+function selectQuizAnswer(selected, correct, explainEncoded, total) {
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === correct) o.classList.add('correct');
+    if (i === selected && i !== correct) o.classList.add('wrong');
+  });
+
+  state.quizState.answers.push(selected);
+  const explain = decodeURIComponent(explainEncoded);
+  const explainEl = document.getElementById('quiz-explain');
+  explainEl.innerHTML = (selected === correct ? '✅ Correct! ' : '❌ Incorrect. ') + explain;
+  explainEl.classList.add('show');
+  document.getElementById('quiz-next').classList.add('show');
+}
+
+function nextQuizQuestion(total) {
+  state.quizState.current++;
+  const lesson = state.currentCourse.lessonContent[state.currentLesson];
+  renderQuiz(lesson.quiz);
+}
+
+function showQuizResult(questions) {
+  const qs = state.quizState;
+  const correct = qs.answers.filter((a, i) => a === questions[i].correct).length;
+  const pct = Math.round((correct / questions.length) * 100);
+  const passed = pct >= 70;
+
+  document.getElementById('quiz-area').style.display = 'none';
+  const result = document.getElementById('quiz-result');
+  result.innerHTML = `
+    <div class="result-icon">${passed ? '🏆' : '📝'}</div>
+    <h2>${passed ? 'Great Job!' : 'Keep Practicing'}</h2>
+    <p>${passed ? 'You passed the quiz!' : 'Review the material and try again'}</p>
+    <div class="score-big">${pct}%</div>
+    <p>${correct} of ${questions.length} correct</p>
+    <button class="retry-btn" onclick="retryQuiz()">Retry Quiz</button>
+  `;
+  result.classList.add('show');
+
+  if (passed && state.currentCourse) {
+    const p = state.progress[state.currentCourse.id] ?? state.currentCourse.progress;
+    state.progress[state.currentCourse.id] = Math.min(100, p + 15);
+    saveState();
+  }
+}
+
+function retryQuiz() {
+  const lesson = state.currentCourse.lessonContent[state.currentLesson];
+  state.quizState = { current: 0, answers: [], active: true };
+  renderQuiz(lesson.quiz);
+}
+
+// ═══════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════
+function renderProfile() {
+  const started = Object.keys(state.progress).length;
+  const totalHours = courses.reduce((s, c) => {
+    const p = state.progress[c.id] ?? c.progress;
+    const parts = c.duration.match(/(\d+)h\s*(\d+)m/);
+    if (parts) return s + ((parseInt(parts[1]) + parseInt(parts[2])/60) * p / 100);
+    return s;
+  }, 0);
+  const certs = courses.filter(c => (state.progress[c.id] ?? c.progress) >= 100);
+
+  document.getElementById('stat-courses').textContent = started;
+  document.getElementById('stat-hours').textContent = Math.round(totalHours);
+  document.getElementById('stat-certs').textContent = certs.length;
+
+  const certList = document.getElementById('cert-list');
+  if (!certs.length) {
+    certList.innerHTML = '<div style="padding:16px;background:var(--surface);border-radius:var(--radius-sm);text-align:center;color:var(--text-muted);font-size:.8rem">Complete a course to earn your first certificate</div>';
+  } else {
+    certList.innerHTML = certs.map(c => `
+      <div class="cert-card" onclick="showToast('Certificate: ${c.title}')">
+        <div class="cert-icon ${c.thumbClass}">${c.emoji}</div>
+        <div class="cert-info">
+          <h4>${c.title}</h4>
+          <p>Completed · Certificate available</p>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function toggleNotif(el) {
+  const toggle = el.querySelector('.toggle');
+  toggle.classList.toggle('on');
+  showToast(toggle.classList.contains('on') ? 'Notifications enabled' : 'Notifications disabled');
+}
+
+function toggleDark(el) {
+  showToast('Dark mode is the default theme');
+}
+
+function resetProgress() {
+  showModal(
+    'Reset All Progress?',
+    'This will remove all your course progress, notes, and bookmarks. This action cannot be undone.',
+    () => {
+      state.progress = {};
+      state.notes = {};
+      state.bookmarks = [];
+      state.completedLessons = [];
+      state.goalsCompleted = 0;
+      state.streak = 0;
+      saveState();
+      showToast('All progress has been reset');
+      renderHome();
+    }
+  );
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+function init() {
+  renderHome();
+  renderExplore();
+  renderBookmarks();
+}
+
+init();
+</script>
+</body>
+</html>
